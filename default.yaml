@@ -1,0 +1,53 @@
+# Configuration for Writer-Adaptive Page-Level HTR
+
+# Model architecture
+model:
+  vocab_size: 256  # Size of character vocabulary
+  encoder_channels: 256
+  decoder_dim: 256
+  decoder_heads: 8
+  decoder_layers: 8
+  style_dim: 128
+  num_writer_classes: 1000  # Number of unique writers in training set
+
+# Data loading
+data:
+  num_support: 5  # Number of unlabeled support examples per writer episode
+  num_query: 5    # Number of labeled query examples per writer episode
+  mask_ratio: 0.75  # Ratio of image to mask for MAE (0.75 = 75% masked)
+  img_size: [512, 512]  # Target image size [H, W]
+
+# Training hyperparameters
+training:
+  # Meta-learning parameters
+  inner_lr: 0.001      # Learning rate for inner loop (adaptation)
+  outer_lr: 0.0001     # Learning rate for outer loop (meta-optimization)
+  num_inner_steps: 5   # Number of gradient steps in inner loop
+  
+  # Standard training parameters
+  batch_size: 4        # Number of writer episodes per batch
+  num_epochs: 100
+  num_workers: 4
+  
+  # Loss weights
+  loss_weights:
+    htr: 1.0           # Primary HTR loss
+    mae: 0.5           # MAE reconstruction loss
+    writer_id: 0.3     # Writer identification loss
+    style_consistency: 0.2  # Style consistency loss
+
+# Validation
+validation:
+  eval_every_n_epochs: 1
+  num_adapt_steps_eval: 5  # Adaptation steps during validation
+
+# Checkpointing
+checkpoint:
+  save_every_n_epochs: 5
+  keep_last_n: 3  # Keep only last N checkpoints
+
+# Logging
+logging:
+  log_every_n_steps: 10
+  use_wandb: true
+  wandb_project: "writer-adaptive-htr"
